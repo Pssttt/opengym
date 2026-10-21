@@ -835,11 +835,6 @@ export default function Settings({ page = null, find = null, via = null }) {
         {/* Attribution the media licence asks for word for word (agreement §8c), so it is not translated */}
         Exercise media © Aliaksandr Makatserchyk, <a href="https://gymvisual.com/" target="_blank" rel="noopener">Gym visual</a>, gymvisual.com.
         Media licensed for use in openGym only; see <a href="https://github.com/DuarteSantos8/openGym/blob/main/NOTICE.md" target="_blank" rel="noopener">NOTICE.md</a>
-        {import.meta.env.VITE_ROUTINE_MEDIA === '1' && <><br />
-          HD exercise videos and extracted stills by Goulart via <a href="https://wger.de" target="_blank" rel="noopener">wger</a>,
-          {' '}<a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>.
-          Trimmed and transcoded; <a href="exercise-hd/CREDITS.html" target="_blank" rel="noopener">sources and changes</a>.
-        </>}
       </div>
     </>,
 

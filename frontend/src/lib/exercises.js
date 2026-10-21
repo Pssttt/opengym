@@ -1,7 +1,6 @@
 import { EXDB, EXALIAS } from './exercises-data.js'
 import MUSCLE_MAP from './exercise-muscle-map.json' with { type: 'json' }
 import V13_IDS from './catalogue-v13-ids.json' with { type: 'json' }
-import ROUTINE_MEDIA from './routine-media.json' with { type: 'json' }
 import { t, getVersion, exerciseNameSearchText } from './i18n-core.js'
 
 export { EXDB }
@@ -195,17 +194,9 @@ export const figureOf = S => (S?.exFigure === 'female' || S?.exFigure === 'male'
   ? S.exFigure
   : (S?.body === 'female' ? 'female' : 'male')
 const drawing = (ex, figure) => (figure === 'female' ? ex.fv : figure === 'male' ? ex.mv : null) || null
-const hdMedia = (ex, figure) => ENV.VITE_ROUTINE_MEDIA === '1' && figure !== 'female' && Object.hasOwn(ROUTINE_MEDIA.videos, ex.id)
-export const imgSrc = (ex, figure) => hdMedia(ex, figure)
-  ? 'exercise-hd/' + ex.id + '.jpg'
-  : IMG_BASE + (drawing(ex, figure) ? drawing(ex, figure) + '.webp' : ex.img)
+export const imgSrc = (ex, figure) => IMG_BASE + (drawing(ex, figure) ? drawing(ex, figure) + '.webp' : ex.img)
 const clipFile = f => (CLIP_EXT !== '.mp4' && f.endsWith('.mp4') ? f.slice(0, -4) + CLIP_EXT : f)
-export const gifSrc = (ex, figure) => {
-  if (hdMedia(ex, figure)) return 'exercise-hd/' + ex.id + '.mp4'
-  // shortcut: this personal APK bundles routine demos only; extend the list when the routine changes.
-  if (ENV.VITE_ROUTINE_MEDIA === '1' && !ROUTINE_MEDIA.routineIds.includes(ex.id)) return imgSrc(ex, figure)
-  return GIF_BASE + clipFile(drawing(ex, figure) ? drawing(ex, figure) + '.mp4' : ex.gif)
-}
+export const gifSrc = (ex, figure) => GIF_BASE + clipFile(drawing(ex, figure) ? drawing(ex, figure) + '.mp4' : ex.gif)
 // The catalogue's animations are short MP4 loops; a fork's or an older build's may still be GIFs.
 export const isVideoSrc = src => /\.(mp4|webm)(\?|$)/i.test(src || '')
 
