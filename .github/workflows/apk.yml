@@ -49,13 +49,30 @@ jobs:
       # untouched, and are removed from this build only (VITE_ENGLISH_ONLY, lib/i18n.js).
       - name: Leave the language packs out
         working-directory: frontend
-        run: rm -rf src/locales src/instr src/exercise-names
+        run: |
+          find src/locales src/instr src/exercise-names src/exercise-desc -type f ! -name en.js -delete
+          test -s src/instr/en.js && test -s src/exercise-desc/en.js
+      # Reuse the release's smooth animated WebPs; these licensed app-size files stay out of Git.
+      - name: Get upstream app animations
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          ver="$(node -p "require('./frontend/package.json').version")"
+          mkdir -p "$RUNNER_TEMP/upstream-apk" "$RUNNER_TEMP/opengym-app-media"
+          gh release download "v$ver" --repo DuarteSantos8/openGym \
+            --pattern "openGym-$ver.apk*" --dir "$RUNNER_TEMP/upstream-apk"
+          cd "$RUNNER_TEMP/upstream-apk"
+          sha256sum -c "openGym-$ver.apk.sha256"
+          unzip -j "openGym-$ver.apk" 'assets/public/exercise-media/clip/*.webp' \
+            -d "$RUNNER_TEMP/opengym-app-media" > /dev/null
       - name: Build web bundle and sync into android/
         working-directory: frontend
         env:
           VITE_ENGLISH_ONLY: '1'
           VITE_UPDATE_REPO: ${{ github.repository }}
           APP_VERSION_SUFFIX: psst.${{ github.run_number }}
+          VITE_CLIP_EXT: webp
+          APP_MEDIA_DIR: ${{ runner.temp }}/opengym-app-media
         run: npm run build:mobile
       - name: Build release APK
         working-directory: frontend/android

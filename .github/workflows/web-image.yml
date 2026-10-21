@@ -1,6 +1,5 @@
 # Fork: builds the openGym+ web image (the frontend served by nginx) for the self-hosted server
-# and pushes it to ghcr.io. The API is unchanged from upstream, so the server runs upstream's
-# published API image of the same version.
+# and pushes it to ghcr.io. The live server's pinned images are managed separately in GitOps.
 name: Web image
 
 on:
@@ -30,7 +29,9 @@ jobs:
       - uses: actions/checkout@v7
       # English only, as in the APK: the packs are left out of this build (lib/i18n.js).
       - name: Leave the language packs out
-        run: rm -rf frontend/src/locales frontend/src/instr frontend/src/exercise-names
+        run: |
+          find frontend/src/locales frontend/src/instr frontend/src/exercise-names frontend/src/exercise-desc -type f ! -name en.js -delete
+          test -s frontend/src/instr/en.js && test -s frontend/src/exercise-desc/en.js
       - name: Tags
         run: |
           ver="$(node -p "require('./frontend/package.json').version")-psst.$GITHUB_RUN_NUMBER"

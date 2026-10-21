@@ -43,4 +43,23 @@ describe('progression on weight steps', () => {
     const p = nextPrescription(hist([[25, 10, 10, 10]], null, {}), cfg)
     expect(p.weight).toBe(27.5)
   })
+
+  it('triple progression raises to the next rung after the maximum sets reach the top', () => {
+    const cfg = { id: LIFT, sets: 3, setsMax: 3, reps: 12, repsMin: 8, weight: 32, prog: 'triple' }
+    const p = nextPrescription(hist([[32, 12, 12, 12]], cfg), cfg)
+    expect(p).toMatchObject({ kind: 'up', weight: 39, reps: 8, sets: 3 })
+    expect(p.why[2]).toBe(7)
+  })
+
+  it('an exercise ladder takes precedence over the shared dumbbell inventory', () => {
+    const id = EXDB.find(e => e.eq === 'dumbbell' && e.bp === 'chest').id
+    const cfg = { id, sets: 3, reps: 10, weight: 25, prog: 'linear' }
+    const state = hist([[25, 10, 10, 10]], cfg)
+    state.workouts[0].entries[0].id = id
+    state.exSteps = { [id]: STACK }
+    state.dumbbells = { kg: { weights: [20, 25, 30, 35], _ts: 1 } }
+    expect(nextPrescription(state, cfg).weight).toBe(32)
+    state.exSteps = {}
+    expect(nextPrescription(state, cfg).weight).toBe(30)
+  })
 })
