@@ -13,6 +13,8 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { EXDB } from '../../frontend/src/lib/exercises-data.js'
+import ROUTINE_MEDIA from '../../frontend/src/lib/routine-media.json' with { type: 'json' }
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
 const out = path.resolve(process.argv[2] || 'frontend/dist')
@@ -24,11 +26,15 @@ if (clipExt === '.webp' && !appDir) {
   process.exit(1)
 }
 
-const copyDir = (from, to, ext) => {
+const routineClips = process.env.VITE_ROUTINE_MEDIA === '1'
+  ? new Set(EXDB.filter(ex => ROUTINE_MEDIA.routineIds.includes(ex.id)).flatMap(ex => [ex.gif, ...[ex.fv, ex.mv].filter(Boolean).map(id => id + '.mp4')]))
+  : null
+const copyDir = (from, to, ext, selected) => {
   fs.mkdirSync(to, { recursive: true })
   let n = 0
   for (const f of fs.readdirSync(from)) {
     if (!f.endsWith(ext)) continue
+    if (selected && !selected.has(f)) continue
     fs.copyFileSync(path.join(from, f), path.join(to, f))
     n++
   }
@@ -36,6 +42,6 @@ const copyDir = (from, to, ext) => {
 }
 const dest = path.join(out, 'exercise-media')
 const stills = copyDir(path.join(media, 'still'), path.join(dest, 'still'), '.webp')
-const clips = copyDir(appDir || path.join(media, 'clip'), path.join(dest, 'clip'), clipExt)
+const clips = copyDir(appDir || path.join(media, 'clip'), path.join(dest, 'clip'), clipExt, routineClips)
 fs.copyFileSync(path.join(media, 'NOTICE.md'), path.join(dest, 'NOTICE.md'))
 console.log(`media: ${stills} stills, ${clips} animations${appDir ? ' (app size)' : ''} -> ${path.relative(ROOT, out) || out}`)

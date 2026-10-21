@@ -13,6 +13,7 @@ on:
     branches: [main]
     paths:
       - 'frontend/**'
+      - 'scripts/catalogue/stage-media.mjs'
       - '.github/workflows/apk.yml'
   workflow_dispatch:
 
@@ -52,27 +53,13 @@ jobs:
         run: |
           find src/locales src/instr src/exercise-names src/exercise-desc -type f ! -name en.js -delete
           test -s src/instr/en.js && test -s src/exercise-desc/en.js
-      # Reuse the release's smooth animated WebPs; these licensed app-size files stay out of Git.
-      - name: Get upstream app animations
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          ver="$(node -p "require('./frontend/package.json').version")"
-          mkdir -p "$RUNNER_TEMP/upstream-apk" "$RUNNER_TEMP/opengym-app-media"
-          gh release download "v$ver" --repo DuarteSantos8/openGym \
-            --pattern "openGym-$ver.apk*" --dir "$RUNNER_TEMP/upstream-apk"
-          cd "$RUNNER_TEMP/upstream-apk"
-          sha256sum -c "openGym-$ver.apk.sha256"
-          unzip -j "openGym-$ver.apk" 'assets/public/exercise-media/clip/*.webp' \
-            -d "$RUNNER_TEMP/opengym-app-media" > /dev/null
       - name: Build web bundle and sync into android/
         working-directory: frontend
         env:
           VITE_ENGLISH_ONLY: '1'
           VITE_UPDATE_REPO: ${{ github.repository }}
           APP_VERSION_SUFFIX: psst.${{ github.run_number }}
-          VITE_CLIP_EXT: webp
-          APP_MEDIA_DIR: ${{ runner.temp }}/opengym-app-media
+          VITE_ROUTINE_MEDIA: '1'
         run: npm run build:mobile
       - name: Build release APK
         working-directory: frontend/android
@@ -113,4 +100,4 @@ jobs:
             "openGym-plus-$VER.apk" "openGym-plus-$VER.apk.sha256" \
             --target "$GITHUB_SHA" \
             --title "openGym+ $VER" \
-            --notes "Built from $GITHUB_SHA."
+            --notes "Smaller offline APK: nine 1080p exercise demos by Goulart via wger (CC BY-SA 4.0), plus original 180px fallback animations for the rest of the 18-exercise routine. Other catalogue exercises retain still images. Media credits and original sources are in Settings → About. Preserves the fork's English-only UI and weight-step ladders. Built from $GITHUB_SHA."

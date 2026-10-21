@@ -159,3 +159,7 @@ by the Capawesome Team (Robin Genz), a Capacitor wrapper around Google's ML Kit,
 **Apache License 2.0**. openGym pins the `7.x` line to stay on Capacitor 7. The full license text is
 available at <https://www.apache.org/licenses/LICENSE-2.0> and in the package's own `LICENSE` file.
 The decoded string is what openGym keeps; the photo itself is never stored.
+
+## Fork HD exercise videos
+
+Videos and extracted stills in `frontend/public/exercise-hd/` are by Goulart via wger, licensed under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). They are trimmed, transcoded without audio, and retain that license. Per-file original sources and changes are in [CREDITS.html](frontend/public/exercise-hd/CREDITS.html) and [routine-media.json](frontend/src/lib/routine-media.json). These clips are separate from the Gym visual media above.
