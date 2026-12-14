@@ -1,6 +1,5 @@
-# Fork: builds the openGym+ web image (the frontend served by nginx) for the self-hosted server
-# and pushes it to ghcr.io. The live server's pinned images are managed separately in GitOps.
-name: Web image
+# Release publishing runs in private infrastructure.
+name: Check web image
 
 on:
   push:
@@ -13,7 +12,6 @@ on:
 
 permissions:
   contents: read
-  packages: write
 
 concurrency:
   group: web-image
@@ -36,9 +34,8 @@ jobs:
         run: |
           ver="$(node -p "require('./frontend/package.json').version")-psst.$GITHUB_RUN_NUMBER"
           echo "VER=$ver" >> "$GITHUB_ENV"
-          echo "IMAGE=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/opengym-web" >> "$GITHUB_ENV"
-      - run: echo "${{ github.token }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
-      - name: Build and push
+          echo "IMAGE=opengym-web" >> "$GITHUB_ENV"
+      - name: Check Docker build
         run: |
           docker build -f web/Dockerfile \
             --build-arg VITE_ENGLISH_ONLY=1 \
@@ -46,6 +43,3 @@ jobs:
             --build-arg VERSION="$VER" --build-arg VCS_REF="$GITHUB_SHA" \
             --label org.opencontainers.image.source="https://github.com/$GITHUB_REPOSITORY" \
             -t "$IMAGE:$VER" -t "$IMAGE:latest" .
-          docker push "$IMAGE:$VER"
-          docker push "$IMAGE:latest"
-          echo "Pushed $IMAGE:$VER" >> "$GITHUB_STEP_SUMMARY"
